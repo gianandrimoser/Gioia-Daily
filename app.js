@@ -200,6 +200,27 @@
     } catch {}
     return bilderListe || {};
   }
+
+  // Pro Rubrik gibt es 1 Bild pro Tag. Um 00:00 wird wieder ein neues möglich.
+  // Zuerst kommt jedes Bild einmal dran (zufällige Reihenfolge), dann beginnt es von vorne.
+  const BILD_SPEICHER = "gioia-daily-bilder";
+  let bilderStand = {};
+  try { bilderStand = JSON.parse(localStorage.getItem(BILD_SPEICHER)) || {}; } catch {}
+  function tagesBild(r, liste) {
+    const alt = bilderStand[r.id] || {};
+    if (alt.datum === heute() && liste.includes(alt.datei)) return alt.datei;
+    let gezeigt = (alt.gezeigt || []).filter((d) => liste.includes(d));
+    let offene = liste.filter((d) => !gezeigt.includes(d));
+    if (!offene.length) { // alle waren dran: neue Runde, aber nicht gleich nochmals das letzte Bild
+      gezeigt = [];
+      offene = liste.length > 1 ? liste.filter((d) => d !== alt.datei) : liste;
+    }
+    const datei = offene[Math.floor(Math.random() * offene.length)];
+    bilderStand[r.id] = { datum: heute(), datei, gezeigt: [...gezeigt, datei] };
+    try { localStorage.setItem(BILD_SPEICHER, JSON.stringify(bilderStand)); } catch {}
+    return datei;
+  }
+
   const fenster = document.getElementById("belohnung");
   async function belohnen(r) {
     const B = E.belohnung || {};
@@ -211,7 +232,7 @@
     document.getElementById("belohnung-ok").textContent = B.knopf || "Weiter";
     const zeigeSymbol = () => { bild.hidden = true; symbol.hidden = false; symbol.innerHTML = symbolHtml(r.symbol); };
     if (liste.length) {
-      const datei = liste[Math.floor(Math.random() * liste.length)];
+      const datei = tagesBild(r, liste);
       symbol.hidden = true; bild.hidden = false;
       bild.onerror = zeigeSymbol;
       bild.src = `belohnungen/${encodeURIComponent(r.ordner)}/${encodeURIComponent(datei)}`;
