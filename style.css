@@ -11,7 +11,9 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; overflow-x: hidden; }
+html, body { margin: 0; }
+html { overscroll-behavior-y: none; }
+body { overflow-x: clip; }
 body {
   background: var(--bg);
   color: var(--gruen);
@@ -19,7 +21,6 @@ body {
   font-size: 16px;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
-  overscroll-behavior-y: none;
 }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
 img { display: block; max-width: 100%; }
